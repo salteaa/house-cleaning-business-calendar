@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Betty's Cleaning - Home</title>
+
+    <link rel="stylesheet" href="/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="stylesheet" href="/icons/css/all.min.css">
+  </head>
+  <body>
+
+    <nav class="navbar navbar-expand-lg navbar-light border-bottom">
+      <div class="container-fluid">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 fw-bold">
+          <li class="nav-item">
+            <a class="nav-link active" aria-current="page" href="index.html">Calendar</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="employee.html">Employee Pay</a>
+          </li>
+        </ul>
+        <div class="ms-auto d-flex align-items-center gap-2">
+          <span class="fw-semibold" id="account-name"></span>
+          <div class="dropdown me-2">
+            <button class="btn btn-outline-dark btn-sm dropdown-toggle" type="button"
+                    id="settings-menu" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="fa-solid fa-gear me-1" aria-hidden="true"></i> Settings
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="settings-menu">
+              <li><a class="dropdown-item" href="/password">Change password</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><button type="button" class="dropdown-item" id="logout">Sign out</button></li>
+            </ul>
+          </div>
+          <a class="nav-icon" href="index.html" aria-label="Home">
+            <i class="fa-solid fa-cat fa-2xl" style="color:#000000;"></i>
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container-fluid py-3">
+      <div class="row justify-content-center">
+
+        <div class="col-12 col-lg-9">
+          <div class="calendar-controls d-flex align-items-center justify-content-between mb-3">
+            <div class="btn-group">
+              <button class="btn btn-outline-secondary btn-sm fw-bold" id="btnPrevMonth">&laquo; Prev</button>
+              <button class="btn btn-outline-secondary btn-sm fw-bold" id="btnToday">Today</button>
+              <button class="btn btn-outline-secondary btn-sm fw-bold" id="btnNextMonth">Next &raquo;</button>
+            </div>
+
+            <h4 id="calendarTitle" class="mb-0 fw-bold">Month YYYY</h4>
+
+            <div class="btn-group">
+              <button class="btn btn-outline-primary btn-sm active fw-bold" id="btnMonth">Month</button>
+              <button class="btn btn-outline-primary btn-sm fw-bold" id="btnWeek">Week</button>
+            </div>
+          </div>
+
+          <div id="mobile-actions"></div>
+          <div id="calendar"></div>
+        </div>
+
+        <aside class="col-12 col-lg-3 mt-3 mt-lg-0">
+          <div class="sticky-panel">
+            <ul class="action-list">
+              <li>
+                <a href="#"
+                   class="action-pill"
+                   data-bs-toggle="modal" data-bs-target="#cleaning_modal"
+                   aria-label="Add Cleaning">
+                  <span class="bullet bullet-blue"></span>
+                  <i class="fa-solid fa-broom"></i>
+                  <span>Add Cleaning</span>
+                </a>
+              </li>
+
+              <li>
+                <a href="#"
+                   class="action-pill"
+                   data-bs-toggle="modal" data-bs-target="#appointment_modal"
+                   aria-label="Add Appointment">
+                  <span class="bullet bullet-red"></span>
+                  <i class="fa-solid fa-calendar-check"></i>
+                  <span>Add Appointment</span>
+                </a>
+              </li>
+
+              <li>
+                <a href="#"
+                   class="action-pill action-light"
+                   data-bs-toggle="modal" data-bs-target="#other_modal"
+                   aria-label="Add Other">
+                  <span class="bullet bullet-green"></span>
+                  <i class="fa-solid fa-circle-plus"></i>
+                  <span>Add Other</span>
+                </a>
+              </li>
+            </ul>
+            <section class="pay-summary" aria-labelledby="pay-heading">
+              <h2 id="pay-heading">Client payments</h2>
+              <dl aria-live="polite">
+                <div><dt>Today<small data-period="today"></small></dt><dd data-pay="today">—</dd></div>
+                <div><dt>This week<small data-period="week"></small></dt><dd data-pay="week">—</dd></div>
+                <div><dt>This month<small data-period="month"></small></dt><dd data-pay="month">—</dd></div>
+                <div><dt>This year<small data-period="year"></small></dt><dd data-pay="year">—</dd></div>
+              </dl>
+              <details class="pay-range">
+                <summary>Custom date range</summary>
+                <div class="date-fields">
+                  <label>From<input class="form-control" type="date" id="pay-from" required></label>
+                  <label>Through<input class="form-control" type="date" id="pay-through" required></label>
+                </div>
+                <output for="pay-from pay-through" id="range-total" aria-live="polite"></output>
+              </details>
+            </section>
+          </div>
+        </aside>
+
+      </div>
+    </main>
+
+    <!-- Cleaning Modal -->
+    <div class="modal" tabindex="-1" id="cleaning_modal">
+      <div class="modal-dialog modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Add Cleaning</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <form id="cleaning_form" class="needs-validation" novalidate>
+              <div class="mb-3">
+                <label for="client_name" class="form-label">Client Name</label>
+                <input type="text" id="client_name" class="form-control" required>
+              </div>
+              <div class="mb-3">
+                <label for="event_date" class="form-label">Date</label>
+                <input type="date" id="event_date" class="form-control" required>
+              </div>
+              <div class="mb-3">
+                <label for="event_time" class="form-label">Time</label>
+                <input type="time" id="event_time" class="form-control" required>
+              </div>
+              <div class="mb-3">
+                <label for="event_payment" class="form-label">Payment ($)</label>
+                <input type="number" id="event_payment" class="form-control" required>
+              </div>
+              <div class="mb-3">
+                <label for="event_notes" class="form-label">Notes (optional)</label>
+                <textarea id="event_notes" class="form-control" rows="2" placeholder="Location, supplies, etc."></textarea>
+              </div>
+              <div class="mb-3 sms-field" hidden>
+                <label for="cleaning_reminder_phone" class="form-label">Reminder phone (optional)</label>
+                <input type="tel" id="cleaning_reminder_phone" class="form-control" placeholder="+12025550123">
+              </div>
+
+              <div class="mb-3 sms-field" hidden>
+                <label for="cleaning_reminder_minutes" class="form-label">Remind me (minutes before)</label>
+                <input type="number" id="cleaning_reminder_minutes" class="form-control" value="60" min="0">
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-primary" data-action="saveEvent">Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Appointment Modal -->
+    <div class="modal" tabindex="-1" id="appointment_modal">
+      <div class="modal-dialog modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Add Appointment</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <form id="appointment_form" class="needs-validation" novalidate>
+              <div class="mb-3">
+                <label for="appt_title" class="form-label">Title</label>
+                <input type="text" id="appt_title" class="form-control" placeholder="Doctor, School meeting, etc." required>
+              </div>
+              <div class="mb-3">
+                <label for="appt_date" class="form-label">Date</label>
+                <input type="date" id="appt_date" class="form-control" required>
+              </div>
+              <div class="mb-3">
+                <label for="appt_time" class="form-label">Time</label>
+                <input type="time" id="appt_time" class="form-control" required>
+              </div>
+              <div class="mb-3">
+                <label for="appt_location" class="form-label">Location (optional)</label>
+                <input type="text" id="appt_location" class="form-control" placeholder="Address, office, etc.">
+              </div>
+              <div class="mb-3">
+                <label for="appt_notes" class="form-label">Notes (optional)</label>
+                <textarea id="appt_notes" class="form-control" rows="2" placeholder="Any details to remember"></textarea>
+              </div>
+              <div class="mb-3 sms-field" hidden>
+                <label for="appt_reminder_phone" class="form-label">Reminder phone (optional)</label>
+                <input type="tel" id="appt_reminder_phone" class="form-control" placeholder="+12025550123">
+              </div>
+
+              <div class="mb-3 sms-field" hidden>
+                <label for="appt_reminder_minutes" class="form-label">Remind me (minutes before)</label>
+                <input type="number" id="appt_reminder_minutes" class="form-control" value="60" min="0">
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-primary" data-action="saveAppointment">Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Other Modal -->
+    <div class="modal" tabindex="-1" id="other_modal">
+      <div class="modal-dialog modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Add Other</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <form id="other_form" class="needs-validation" novalidate>
+              <div class="mb-3">
+                <label for="other_title" class="form-label">Title</label>
+                <input type="text" id="other_title" class="form-control" placeholder="Party, Event, Reminder..." required>
+              </div>
+              <div class="mb-3">
+                <label for="other_date" class="form-label">Date</label>
+                <input type="date" id="other_date" class="form-control" required>
+              </div>
+              <div class="mb-3">
+                <label for="other_time" class="form-label">Time</label>
+                <input type="time" id="other_time" class="form-control" required>
+              </div>
+              <div class="mb-3">
+                <label for="other_notes" class="form-label">Notes (optional)</label>
+                <textarea id="other_notes" class="form-control" rows="2"></textarea>
+              </div>
+              <div class="mb-3 sms-field" hidden>
+                <label for="other_reminder_phone" class="form-label">Reminder phone (optional)</label>
+                <input type="tel" id="other_reminder_phone" class="form-control" placeholder="+12025550123">
+              </div>
+
+              <div class="mb-3 sms-field" hidden>
+                <label for="other_reminder_minutes" class="form-label">Remind me (minutes before)</label>
+                <input type="number" id="other_reminder_minutes" class="form-control" value="60" min="0">
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-primary" data-action="saveOther">Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notes Modal -->
+    <div class="modal" tabindex="-1" id="notes_modal">
+      <div class="modal-dialog modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Notes</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <textarea id="notes_area" class="form-control" rows="8" placeholder="Write notes here…"></textarea>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button class="btn btn-primary" data-bs-dismiss="modal">Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="mobile.js"></script>
+    <script src="script.js"></script>
+    <script src="/bootstrap/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS users (
+  username VARCHAR(50) PRIMARY KEY,
+  password TEXT NOT NULL
+);

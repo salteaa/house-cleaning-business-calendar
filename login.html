@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · Cleaning Calendar</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin:0; min-height:100vh; display:grid; place-items:center; background:#f3eef9; color:#30263e; font:16px system-ui }
+    main { width:min(90%,390px); padding:36px; background:white; border-radius:20px; box-shadow:0 10px 45px #43216915 }
+    h1 { font-size:1.6rem; margin:0 0 24px }
+    label { font-weight:600; font-size:.9rem }
+    input,button { width:100%; border:1px solid #b8acc7; padding:12px; margin:6px 0 18px; border-radius:9px; font:inherit }
+    button { background:#5d3985; color:white; border:none; cursor:pointer; font-weight:600; margin-bottom:0 }
+    p { color:#962639; margin-bottom:0 }
+  </style>
+  <script src="/login.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Cleaning Calendar</h1>
+    <form method="post">
+      <label>Username<input name="username" autocomplete="username" required></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+      <button>Sign in</button>
+      <p role="alert"></p>
+    </form>
+  </main>
+</body>
+</html>

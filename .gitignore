@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+node_modules/
+*.log
+.vscode/
+.DS_Store
+pgdata/
+postgres-data/
+data/
+*.dump
+*.backup
