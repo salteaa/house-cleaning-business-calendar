@@ -7,8 +7,11 @@ const path = require('node:path');
 
 const production = process.env.NODE_ENV === 'production';
 
-async function prepareOwner(db) {
+function normalizeUsername(value) {
+  return typeof value === 'string' ? value.trim().toLowerCase() : '';
+}
 
+async function prepareOwner(db) {
   const owner = await db.oneOrNone("SELECT username FROM users WHERE username = 'owner'");
   if (owner) return;
 
@@ -63,15 +66,19 @@ function protect(app, db) {
   const limiter = rateLimit({ windowMs: 15 * 60000, limit: 8, skipSuccessfulRequests: true });
   app.post('/api/login', limiter, async (req, res, next) => {
     try {
-      const { username, password } = req.body || {};
+      const login = normalizeUsername(req.body?.username);
+      const password = req.body?.password;
       if (typeof password !== 'string' || password.length > 256) return res.sendStatus(400);
-      const owner = await db.one("SELECT password FROM users WHERE username = 'owner'");
-      if (!await argon2.verify(owner.password, password) || username !== 'owner') {
-        return res.sendStatus(401);
-      }
+
+      // Keep the original owner record so existing installations retain their password.
+      const username = login === 'admin' ? 'owner' : login;
+      if (!/^[a-z0-9._-]{3,50}$/.test(username)) return res.sendStatus(401);
+      const user = await db.oneOrNone('SELECT password FROM users WHERE username = $1', [username]);
+      // Use the same password verification cost even for an unknown username.
+      const hash = user?.password || (await db.one("SELECT password FROM users WHERE username = 'owner'")).password;
+      if (!await argon2.verify(hash, password) || !user) return res.sendStatus(401);
       req.session.regenerate(err => {
         if (err) return next(err);
-        req.session.owner = true;
         req.session.username = username;
         req.session.save(error => error ? next(error) : res.sendStatus(204));
       });
@@ -81,13 +88,45 @@ function protect(app, db) {
   });
 
   app.use((req, res, next) => {
-    if (req.session.owner === true) return next();
+    if (req.session.username) return next();
     if (req.path.startsWith('/api/')) return res.status(401).json({ error: 'Sign in required' });
     res.redirect('/login');
   });
 
   app.get('/api/me', (req, res) => {
-    res.json({ username: req.session.username || 'owner' });
+    const isAdmin = req.session.username === 'owner';
+    res.json({ username: isAdmin ? 'admin' : req.session.username, isAdmin });
+  });
+
+  function requireAdmin(req, res, next) {
+    if (req.session.username !== 'owner') return res.sendStatus(403);
+    next();
+  }
+
+  app.get('/accounts', requireAdmin, (_, res) => res.sendFile(path.join(__dirname, 'accounts.html')));
+  app.get('/accounts.js', requireAdmin, (_, res) => res.sendFile(path.join(__dirname, 'accounts.js')));
+
+  app.post('/api/accounts', requireAdmin, limiter, async (req, res, next) => {
+    try {
+      const { current, password, confirm } = req.body || {};
+      const username = normalizeUsername(req.body?.username);
+      if (!/^[a-z0-9._-]{3,50}$/.test(username) || ['owner', 'admin'].includes(username) ||
+          typeof current !== 'string' || current.length > 256 ||
+          typeof password !== 'string' || password.length < 8 || password.length > 256 ||
+          current === password || password !== confirm) return res.sendStatus(400);
+
+      const admin = await db.one("SELECT password FROM users WHERE username = 'owner'");
+      if (!await argon2.verify(admin.password, current)) return res.sendStatus(403);
+      const hash = await argon2.hash(password, { type: argon2.argon2id });
+      const account = await db.oneOrNone(
+        'INSERT INTO users (username, password) VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING username',
+        [username, hash]
+      );
+      if (!account) return res.sendStatus(409);
+      res.status(201).json(account);
+    } catch (err) {
+      next(err);
+    }
   });
 
   app.get('/password', (_, res) => res.sendFile(path.join(__dirname, 'password.html')));
@@ -102,14 +141,15 @@ function protect(app, db) {
         return res.sendStatus(400);
       }
 
-      const owner = await db.one("SELECT password FROM users WHERE username = 'owner'");
-      if (!await argon2.verify(owner.password, current)) return res.sendStatus(403);
+      const username = req.session.username;
+      const user = await db.one('SELECT password FROM users WHERE username = $1', [username]);
+      if (!await argon2.verify(user.password, current)) return res.sendStatus(403);
 
       const hash = await argon2.hash(password, { type: argon2.argon2id });
       await db.tx(async tx => {
-        await tx.one("UPDATE users SET password = $1 WHERE username = 'owner' AND password = $2 RETURNING username",
-          [hash, owner.password]);
-        await tx.none("DELETE FROM session WHERE sess->>'owner' = 'true'");
+        await tx.one('UPDATE users SET password = $1 WHERE username = $2 AND password = $3 RETURNING username',
+          [hash, username, user.password]);
+        await tx.none("DELETE FROM session WHERE sess->>'username' = $1", [username]);
       });
       req.session = null;
       res.clearCookie(name, { secure: production, path: '/' });

@@ -1,3 +1,7 @@
+fetch('/api/me').then(response => response.json()).then(user => {
+  document.querySelector('[autocomplete="username"]').value = user.username || '';
+}).catch(() => {});
+
 const form = document.querySelector('form');
 const message = document.querySelector('[role=alert]');
 const button = form.querySelector('button');

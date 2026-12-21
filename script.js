@@ -9,7 +9,8 @@ async function request(url, options = {}) {
 async function showAccountName() {
   const response = await request('/api/me');
   if (!response.ok) return;
-  const { username } = await response.json();
+  const { username, isAdmin } = await response.json();
+  document.getElementById('create-account').hidden = !isAdmin;
   document.getElementById('account-name').textContent = username.charAt(0).toUpperCase() + username.slice(1);
 }
 
